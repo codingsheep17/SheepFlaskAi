@@ -1,0 +1,199 @@
+{% extends 'layout.html' %}
+
+{%block css_tags%}
+<link rel="stylesheet" href="{{url_for('static', filename='home.css')}}">
+<link rel="stylesheet" href="{{ url_for('static', filename='news.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='weather.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='crypto.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='ai.css') }}">
+{%endblock%}
+
+{%block title%}Home - Sheep A.I{%endblock%}
+
+{%block navbar%}
+<nav>
+    <div class="nav-left">
+        <h1>Sheep Ai</h1>
+        <ul class="main-links">
+            <li><a href="{{ url_for('home') }}" style="color: #ffeb3b; font-weight: 600;">Home</a></li>
+            <li><a href="{{ url_for('about') }}">About</a></li>
+            <li><a href="{{ url_for('history') }}">History</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+    </div>
+</nav>
+{%endblock%}
+
+{%block body%}
+{% if current_choice is not defined or not current_choice %}
+<div class="home-container">
+    <h2>What do you want to use?</h2>
+    <form method="get" action="{{ url_for('home') }}">
+        <div class="form-group">
+            <select name="service" required>
+                <option value="" disabled selected>Choose a service</option>
+                <option value="news">News</option>
+                <option value="weather">Weather</option>
+                <option value="crypto">Crypto</option>
+                <option value="ai">A.I</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Go</button>
+    </form>
+</div>
+{% elif current_choice == "news" %}
+<div class="table-container">
+    <h2>Latest News</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Source</th>
+                <th>Title (Click on Link to read)</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in news_list %}
+            {% if loop.index <= 5 %} <tr>
+                <td>{{ item["source"]["name"] if item["source"] else "N/A" }}</td>
+                <td><a href="{{ item['url'] }}" target="_blank">{{ item['title'] }}</a></td>
+                <td>{{ item['description'] or "No description available" }}</td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% elif current_choice == "weather" %}
+<div class="weather-container">
+    <h2>🌦️ Current Weather for {{weather_country}}</h2>
+    <div class="weather-card">
+        <p><strong>🌡️ Temperature:</strong> {{ weather["main"]["temp"] }} °C</p>
+        <p><strong>🤔 Feels Like:</strong> {{ weather["main"]["feels_like"] }} °C</p>
+        <p><strong>⛅ Condition:</strong> {{ weather_condition }}</p>
+    </div>
+</div>
+{% elif current_choice == "crypto" %}
+<div class="crypto-container">
+    <h2>💰 Live Crypto Data</h2>
+    <table class="crypto-table">
+        <thead>
+            <tr>
+                <th>Sr. No</th>
+                <th>Coin Name</th>
+                <th>Symbol</th>
+                <th>Price (USD)</th>
+                <th>24h Volume</th>
+                <th>Market Cap (USD)</th>
+                <th>Change (24h %)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if crypto_list %}
+            {% for coin in crypto_list %}
+            {% if loop.index < 5 %} <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ coin["name"] }}</td>
+                <td>{{ coin["symbol"] }}</td>
+                <td>${{ "%.2f"|format(coin["priceUsd"]|float) }}</td>
+                <td>${{ "{:,.0f}".format(coin["volumeUsd24Hr"]|float) }}</td>
+                <td>${{ "{:,.0f}".format(coin["marketCapUsd"]|float) }}</td>
+                <td>{{ "%.2f"|format(coin["changePercent24Hr"]|float) }}%</td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty">No crypto data available.</td>
+                </tr>
+                {% endif %}
+        </tbody>
+
+    </table>
+</div>
+{% elif current_choice == "ai" %}
+<div class="chat-container">
+    <h2 class="chat-heading">💬 Talk to Sheep A.I</h2>
+
+    <form method="POST" action="{{ url_for('home') }}" class="chat-form">
+        <textarea name="prompt" placeholder="Type your message..." required>{{ user_prompt or '' }}</textarea>
+        <button type="submit" class="btn">Send</button>
+    </form>
+
+    {# show the user prompt if present #}
+    {% if user_prompt %}
+    <div class="user-prompt-box">
+        <strong>You:</strong>
+        <div class="user-prompt">{{ user_prompt }}</div>
+    </div>
+    {% endif %}
+
+    {# response holder (always present only when response is defined) #}
+    {% if response %}
+    <div class="response-box" id="response-box" aria-live="polite"></div>
+
+    {# pass response safely as JSON so we don't have quoting/escaping issues #}
+    <script id="response-data" type="application/json">{{ response | tojson }}</script>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const dataEl = document.getElementById("response-data");
+    const box = document.getElementById("response-box");
+    if (!dataEl || !box) return;
+
+    // parse the safe JSON payload
+    let text = "";
+    try {
+        text = JSON.parse(dataEl.textContent || '""') || "";
+    } catch (e) {
+        text = dataEl.textContent || "";
+    }
+
+    // Split into tokens but KEEP whitespace tokens so spacing/newlines remain
+    const tokens = text.split(/(\s+)/);
+
+    box.innerHTML = "";
+    let i = 0;
+
+    // Word-by-word (actually token-by-token: words + whitespace)
+    const wordDelay = 120; // ms per token (adjust speed here)
+    const typer = setInterval(() => {
+        if (i < tokens.length) {
+            // append next token (word or whitespace)
+            box.innerHTML += tokens[i];
+            box.scrollTop = box.scrollHeight; // auto scroll as it types
+            i++;
+        } else {
+            clearInterval(typer);
+        }
+    }, wordDelay);
+});
+</script>
+
+<style>
+/* small additions to your existing chat CSS to show user prompt nicely */
+.user-prompt-box {
+    margin: 12px auto;
+    max-width: 700px;
+    text-align: left;
+    color: #ffd966;
+}
+.user-prompt {
+    background: #660000;
+    color: #f5f5f5;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 6px;
+    white-space: pre-wrap;
+}
+.response-box { 
+    /* keep your existing rules but ensure left-align for text */
+    text-align: left;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+</style>
+{% endif %}
+{%endblock%}

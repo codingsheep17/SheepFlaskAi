@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+
+{%block title%}About - Sheep A.I{%endblock%}
+{%block css_tags%}
+<link rel="stylesheet" href="{{ url_for('static', filename='about.css') }}">{%endblock%}
+
+{%block navbar%}
+<nav>
+    <div class="nav-left">
+        <h1>Sheep Ai</h1>
+        <ul class="main-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('about') }}" style="color: #ffeb3b; font-weight: 600;">About</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+    </div>
+</nav>
+{%endblock%}
+
+{%block body%}
+<div class="about-page">
+    <div class="about-card">
+        <h2>About Sheep Ai</h2>
+        <p>
+            <strong>Sheep Ai</strong> is your personal AI-powered assistant
+            designed to make everyday tasks easier and smarter.
+            From checking the latest weather updates 🌦️, tracking cryptocurrency 💰,
+            staying informed with the latest news 📰, to exploring AI-powered tools 🤖 —
+            <span class="highlight">Sheep A.I</span> has you covered.
+        </p>
+        <p>
+            Built with <span class="highlight">Python</span>, <span class="highlight">Flask</span>,
+            and a passion for innovation, this project is crafted by
+            <span class="highlight">Syed Haseeb Shah</span> to showcase full-stack development
+            and AI integration skills.
+        </p>
+        <p>
+            Whether you’re here to explore, learn, or get work done —
+            welcome to <span class="highlight">Sheep A.I</span>, where simplicity meets intelligence.
+        </p>
+    </div>
+</div>
+{%endblock%}

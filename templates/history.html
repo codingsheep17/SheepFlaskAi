@@ -1,0 +1,143 @@
+{% extends 'layout.html' %}
+
+{% block title %}History - Sheep A.I{% endblock %}
+
+{% block css_tags %}
+<link rel="stylesheet" href="{{ url_for('static', filename='history.css') }}">
+{% endblock %}
+
+{% block navbar %}
+<nav>
+    <div class="nav-left">
+        <h1>Sheep Ai</h1>
+        <ul class="main-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('about') }}">About</a></li>
+            <li><a href="{{ url_for('history') }}" style="color: #ffeb3b; font-weight: 600;">History</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+    </div>
+</nav>
+{% endblock %}
+
+{% block body %}
+{% if not history_choice %}
+<h1>no choice bruh</h1>
+{% elif history_choice == "news" %}
+<div class="history-table-container">
+    <h2>📜 Your News History</h2>
+    <table class="history-table">
+        <thead>
+            <tr>
+                <th>Sr. No</th>
+                <th>Source</th>
+                <th>Title</th>
+                <th>News At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if newshistory %}
+            {% for i in newshistory %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ i[0] }}</td>
+                <td>{{ i[1] }}</td>
+                <td>{{ i[2] }}</td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="4" class="empty">No history available yet.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% elif history_choice == "weather" %}
+<div class="weather-history-container">
+    <h2>🌦️ Weather History</h2>
+    <table class="weather-history-table">
+        <thead>
+            <tr>
+                <th>Sr. No</th>
+                <th>Temperature (°C)</th>
+                <th>Feels Like (°C)</th>
+                <th>Condition</th>
+                <th>Weather At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if weatherhistory %}
+            {% for item in weatherhistory %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item[0] }}</td>
+                <td>{{ item[1] }}</td>
+                <td>{{ item[2] }}</td>
+                <td>{{ item[3] }}</td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="5" class="empty">No weather history available yet.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% elif history_choice == "crypto" %}
+<div class="history-container">
+    <h2 class="history-heading">📈 Your Crypto History</h2>
+
+    <table class="history-table">
+        <thead>
+            <tr>
+                <th>Sr. No</th>
+                <th>Coin</th>
+                <th>Symbol</th>
+                <th>Price (USD)</th>
+                <th>24Hr Volume</th>
+                <th>Market Cap</th>
+                <th>Change (24Hr)</th>
+                <th>Crypto At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if cryptohistory %}
+            {% for item in cryptohistory %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item[0] }}</td>
+                <td>{{ item[1] }}</td>
+                <td>${{ "%.2f"|format(item[2]|float) }}</td>
+                <td>${{ "{:,.0f}".format(item[3]|float) }}</td>
+                <td>${{ "{:,.0f}".format(item[4]|float) }}</td>
+                <td>{{ "%.2f"|format(item[5]|float) }}%</td>
+                <td>{{ item[6] }}</td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="8" class="empty">No crypto history available yet.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{%else%}
+<div class="history-form">
+    <h2>Select a History Category</h2>
+    <form method="get" action="{{ url_for('history') }}">
+        <div class="form-group">
+            <select name="category" required>
+                <option value="" disabled selected>Choose an option</option>
+                <option value="news">News</option>
+                <option value="weather">Weather</option>
+                <option value="crypto">Crypto</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">View History</button>
+    </form>
+</div>
+{%endif%}
+{% endblock %}

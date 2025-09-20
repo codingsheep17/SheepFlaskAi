@@ -1,0 +1,35 @@
+/* Weather Container */
+.weather-container {
+    width: 400px;
+    margin: 60px auto;
+    padding: 25px;
+    background: #4b0000; /* dark maroon */
+    border-radius: 12px;
+    box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    color: #ffeb3b;
+}
+
+.weather-container h2 {
+    margin-bottom: 20px;
+    color: #ffd966;
+    font-size: 24px;
+    font-weight: bold;
+    border-bottom: 2px solid #ffd966;
+    padding-bottom: 10px;
+}
+
+/* Weather Card */
+.weather-card {
+    background: #5c2a2a;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 18px;
+    color: #fff;
+    line-height: 1.6;
+    box-shadow: inset 0px 0px 10px rgba(0,0,0,0.4);
+}
+
+.weather-card strong {
+    color: #ffeb3b;
+}
